@@ -1,3 +1,6 @@
+# 1.19.2
+- Fix: the scheduled task "Customers also bought" / "Similar products" (`AlsoBoughtTask`) had no registered handler (missing `messenger.message_handler` tag). The worker logged "No handler for message …AlsoBoughtTask" and dropped the message, so the daily rebuild never ran. `bin/console nova-search:also-bought` kept working
+
 # 1.19.1
 - “Similar products” now compares only the **main group** of the part type by default (first digit, e.g. all 6xx) instead of the exact part type. Setting “Compare first … digits” (1 = main group, 2 = sub group, 3 = exact part type)
 

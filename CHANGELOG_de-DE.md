@@ -1,3 +1,6 @@
+# 1.19.2
+- Fehlerbehebung: Die geplante Aufgabe „Kunden kauften auch“ / „Ähnliche Artikel“ (`AlsoBoughtTask`) hatte keinen registrierten Handler (Tag `messenger.message_handler` fehlte). Der Worker meldete „No handler for message Nova\\Search\\ScheduledTask\\AlsoBoughtTask“ und verwarf die Nachricht – die tägliche Neuberechnung lief nie. Über `bin/console nova-search:also-bought` ging es weiterhin
+
 # 1.19.1
 - „Ähnliche Artikel“ vergleicht standardmäßig nur die **Hauptgruppe** der Teileart (erste Ziffer, z. B. alle 6xx) statt der genauen Teileart – sonst blieben zu viele Artikel ohne Treffer. Einstellbar: „Vergleich nach den ersten … Ziffern“ (1 = Hauptgruppe, 2 = Untergruppe, 3 = genaue Teileart)
 
