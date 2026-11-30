@@ -1,3 +1,7 @@
+# 1.20.0
+- Synonyme aus mehreren Wörtern („batterie 6volt, batterie 6v“) wirken jetzt: Die Wortgruppe wird im Suchbegriff durch den ersten Begriff der Gruppe ersetzt, dessen Wörter alle im Shop vorkommen. Vorher blieb die Suche bei 0 Treffern, weil jedes Wort einzeln passen musste
+- Gepflegte Synonyme gehen vor gelernte bzw. von Claude vorgeschlagene Umschreibungen („ähnlicher Begriff“): Enthält der Suchbegriff ein Synonym, wird keine Umschreibung angewendet (vorher sprang z. B. „auspuffdichtung“ auf „abgasanlage“)
+
 # 1.19.2
 - Fehlerbehebung: Die geplante Aufgabe „Kunden kauften auch“ / „Ähnliche Artikel“ (`AlsoBoughtTask`) hatte keinen registrierten Handler (Tag `messenger.message_handler` fehlte). Der Worker meldete „No handler for message Nova\\Search\\ScheduledTask\\AlsoBoughtTask“ und verwarf die Nachricht – die tägliche Neuberechnung lief nie. Über `bin/console nova-search:also-bought` ging es weiterhin
 

@@ -1,3 +1,7 @@
+# 1.20.0
+- Multi-word synonyms now work: the phrase is replaced by the first term of the group whose words all exist in the shop
+- Maintained synonyms take precedence over learned/Claude rewrites ("similar term")
+
 # 1.19.2
 - Fix: the scheduled task "Customers also bought" / "Similar products" (`AlsoBoughtTask`) had no registered handler (missing `messenger.message_handler` tag). The worker logged "No handler for message …AlsoBoughtTask" and dropped the message, so the daily rebuild never ran. `bin/console nova-search:also-bought` kept working
 

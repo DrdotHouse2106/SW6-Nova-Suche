@@ -3,6 +3,7 @@
 namespace Nova\Search\Search;
 
 use Nova\Search\Service\NumberIndex;
+use Nova\Search\Rules\SearchRules;
 use Nova\Search\Service\RewriteStore;
 use Nova\Search\Service\SearchStatistics;
 use Nova\Search\Service\TermNormalizer;
@@ -54,6 +55,7 @@ class LearningProductSearchBuilder implements ProductSearchBuilderInterface
         private readonly SystemConfigService $config,
         private readonly LoggerInterface $logger,
         private readonly ?NumberIndex $numberIndex = null,
+        private readonly ?SearchRules $rules = null,
     ) {
     }
 
@@ -77,7 +79,8 @@ class LearningProductSearchBuilder implements ProductSearchBuilderInterface
         }
 
         $rewrite = null;
-        if (!$request->attributes->getBoolean(self::SKIP_REWRITE) && trim($original) !== '') {
+        if (!$request->attributes->getBoolean(self::SKIP_REWRITE) && trim($original) !== ''
+            && !$this->hasManualSynonym($original, $salesChannelId)) {
             try {
                 $rewrite = $this->rewrites->find($salesChannelId, $original);
             } catch (\Throwable $e) {
@@ -102,6 +105,16 @@ class LearningProductSearchBuilder implements ProductSearchBuilderInterface
         $this->addExclusions($criteria, $salesChannelId);
         if (!$request->attributes->getBoolean(self::SKIP_LEARNING)) {
             $this->addLearnedBoost($original, $criteria, $context);
+        }
+    }
+
+    /** Gepflegte Synonyme gehen vor gelernte bzw. von Claude vorgeschlagene Umschreibungen. */
+    private function hasManualSynonym(string $term, string $salesChannelId): bool
+    {
+        try {
+            return $this->rules !== null && $this->rules->expansions($term, $salesChannelId) !== [];
+        } catch (\Throwable) {
+            return false;
         }
     }
 

@@ -16,6 +16,10 @@ use Shopware\Core\Framework\DataAbstractionLayer\Search\Term\SearchTerm;
  *
  * Bei Shopwares UND-Suche gilt die Ergänzung nur für das betroffene Wort – die übrigen Wörter
  * müssen weiterhin passen („bremsklötze 2cv“ → Bremsbeläge für den 2CV, nicht alle Bremsbeläge).
+ *
+ * Wortgruppen („batterie 6volt“) lassen sich nicht je Wort ergänzen (jedes Wort müsste einzeln passen).
+ * Sie werden deshalb im Suchbegriff durch den ersten Begriff der Gruppe ersetzt, dessen Wörter alle
+ * im Suchwort-Verzeichnis vorkommen („batterie 6v“).
  */
 class SynonymTermInterpreter implements ProductSearchTermInterpreterInterface
 {
@@ -30,23 +34,53 @@ class SynonymTermInterpreter implements ProductSearchTermInterpreterInterface
 
     public function interpret(string $word, Context $context): SearchPattern
     {
-        $pattern = $this->decorated->interpret($word, $context);
-
         try {
             $source = $context->getSource();
             $salesChannelId = $source instanceof SalesChannelApiSource ? $source->getSalesChannelId() : null;
             $expansions = $this->rules->expansions($word, $salesChannelId);
+            [$word, $expansions] = $this->replacePhrases($word, $expansions, $salesChannelId, $context);
         } catch (\Throwable $e) {
             $this->logger->warning('Nova Suche: Synonyme konnten nicht gelesen werden', ['exception' => $e]);
 
-            return $pattern;
+            return $this->decorated->interpret($word, $context);
         }
 
+        $pattern = $this->decorated->interpret($word, $context);
         if ($expansions === []) {
             return $pattern;
         }
 
         return $this->expand($pattern, $expansions, $context);
+    }
+
+    /**
+     * @param list<array{phrase: string, alternatives: list<string>}> $expansions
+     *
+     * @return array{0: string, 1: list<array{phrase: string, alternatives: list<string>}>}
+     */
+    private function replacePhrases(string $word, array $expansions, ?string $salesChannelId, Context $context): array
+    {
+        foreach ($expansions as $expansion) {
+            if (!str_contains($expansion['phrase'], ' ')) {
+                continue;
+            }
+            foreach ($expansion['alternatives'] as $alternative) {
+                $tokens = $this->decorated->interpret($alternative, $context)->getTokenTerms();
+                if ($tokens === [] || \in_array([], $tokens, true)) {
+                    continue;
+                }
+
+                $word = SearchRules::replacePhrase($word, $expansion['phrase'], $alternative);
+                $single = array_values(array_filter(
+                    $this->rules->expansions($word, $salesChannelId),
+                    static fn (array $e): bool => !str_contains($e['phrase'], ' ')
+                ));
+
+                return [$word, $single];
+            }
+        }
+
+        return [$word, $expansions];
     }
 
     /**

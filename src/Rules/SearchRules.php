@@ -61,6 +61,17 @@ class SearchRules
         return $result;
     }
 
+    /**
+     * Ersetzt eine Wortgruppe im (normalisierten) Suchbegriff als ganze Wörter, z. B. „batterie 6volt kaufen“
+     * mit „batterie 6volt“ → „batterie 6v“ zu „batterie 6v kaufen“.
+     */
+    public static function replacePhrase(string $term, string $phrase, string $replacement): string
+    {
+        $padded = ' ' . TermNormalizer::normalize($term) . ' ';
+
+        return trim(str_replace(' ' . $phrase . ' ', ' ' . $replacement . ' ', $padded));
+    }
+
     public function redirect(string $term, ?string $salesChannelId): ?string
     {
         return $this->store->forSalesChannel($salesChannelId)['redirects'][TermNormalizer::normalize($term)] ?? null;
