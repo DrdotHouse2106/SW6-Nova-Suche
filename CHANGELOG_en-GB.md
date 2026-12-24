@@ -1,3 +1,7 @@
+# 1.21.0
+- CSV export "search terms" now contains everything per term: rewrite with status, the 5 most relevant products, thumbs up/down and feedback texts
+- Search layer: the feedback question is shown on the left above the filters (on mobile above the results) when the list has "load more", instead of at the very bottom
+
 # 1.20.2
 - Fix: search result feedback (thumbs up/down and text) from the search layer and results page was not saved since 1.14.0 (`/nova-search/feedback` returned HTTP 403 in the browser)
 

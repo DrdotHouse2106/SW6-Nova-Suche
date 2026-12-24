@@ -1,3 +1,7 @@
+# 1.21.0
+- CSV-Export „Suchbegriffe“ enthält jetzt alles je Begriff: Umschreibung mit Status, die 5 wichtigsten Produkte, Daumen hoch/runter und die Texte der Rückmeldungen
+- Suchfenster: „Gefällt Ihnen das Suchergebnis?“ steht bei Trefferlisten mit „Mehr laden“ links über den Filtern (am Handy über den Treffern) statt ganz unten
+
 # 1.20.2
 - Fehlerbehebung: Rückmeldungen zum Suchergebnis (Daumen hoch/runter und Text) aus Suchfenster und Ergebnisseite wurden seit 1.14.0 nicht gespeichert (`/nova-search/feedback` antwortete im Browser mit HTTP 403)
 
