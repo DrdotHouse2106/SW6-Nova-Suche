@@ -1,3 +1,7 @@
+# 1.20.1
+- Fehlerbehebung: Suchen, Klicks und Warenkorb aus Suchfenster und App wurden seit 1.16.0 nicht mehr gezählt (`/nova-search/track` antwortete mit HTTP 500, falsch zugeordneter Dienst-Aufruf). Die Suche lernt damit wieder
+- Fehlerbehebung: „Treffer für andere Fahrzeugmodelle“ nennt wieder den Namen des gewählten Fahrzeugs
+
 # 1.20.0
 - Synonyme aus mehreren Wörtern („batterie 6volt, batterie 6v“) wirken jetzt: Die Wortgruppe wird im Suchbegriff durch den ersten Begriff der Gruppe ersetzt, dessen Wörter alle im Shop vorkommen. Vorher blieb die Suche bei 0 Treffern, weil jedes Wort einzeln passen musste
 - Gepflegte Synonyme gehen vor gelernte bzw. von Claude vorgeschlagene Umschreibungen („ähnlicher Begriff“): Enthält der Suchbegriff ein Synonym, wird keine Umschreibung angewendet (vorher sprang z. B. „auspuffdichtung“ auf „abgasanlage“)

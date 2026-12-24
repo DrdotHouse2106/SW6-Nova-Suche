@@ -1,3 +1,7 @@
+# 1.20.1
+- Fix: searches, clicks and cart events from the search layer and the app were no longer counted since 1.16.0 (`/nova-search/track` returned HTTP 500 due to a misplaced service call). The search learns again
+- Fix: "results for other vehicle models" shows the name of the selected vehicle again
+
 # 1.20.0
 - Multi-word synonyms now work: the phrase is replaced by the first term of the group whose words all exist in the shop
 - Maintained synonyms take precedence over learned/Claude rewrites ("similar term")
