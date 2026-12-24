@@ -1,3 +1,6 @@
+# 1.20.2
+- Fix: search result feedback (thumbs up/down and text) from the search layer and results page was not saved since 1.14.0 (`/nova-search/feedback` returned HTTP 403 in the browser)
+
 # 1.20.1
 - Fix: searches, clicks and cart events from the search layer and the app were no longer counted since 1.16.0 (`/nova-search/track` returned HTTP 500 due to a misplaced service call). The search learns again
 - Fix: "results for other vehicle models" shows the name of the selected vehicle again

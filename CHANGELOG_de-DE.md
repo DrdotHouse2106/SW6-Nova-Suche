@@ -1,3 +1,6 @@
+# 1.20.2
+- Fehlerbehebung: Rückmeldungen zum Suchergebnis (Daumen hoch/runter und Text) aus Suchfenster und Ergebnisseite wurden seit 1.14.0 nicht gespeichert (`/nova-search/feedback` antwortete im Browser mit HTTP 403)
+
 # 1.20.1
 - Fehlerbehebung: Suchen, Klicks und Warenkorb aus Suchfenster und App wurden seit 1.16.0 nicht mehr gezählt (`/nova-search/track` antwortete mit HTTP 500, falsch zugeordneter Dienst-Aufruf). Die Suche lernt damit wieder
 - Fehlerbehebung: „Treffer für andere Fahrzeugmodelle“ nennt wieder den Namen des gewählten Fahrzeugs
