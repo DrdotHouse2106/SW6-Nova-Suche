@@ -193,7 +193,7 @@ Tageswerte werden ab Version 1.6.0 gezählt; frühere Zeiträume sind leer (Gesa
 
 ## Rückmeldung zum Suchergebnis
 
-Unter den Treffern im Suchfenster und auf der Suchergebnisseite (auch bei 0 Treffern) steht dezent:
+Unter den Treffern im Suchfenster und auf der Suchergebnisseite (auch bei 0 Treffern) steht dezent – im Suchfenster mit „Mehr laden“ links über den Filtern:
 
 > Gefällt Ihnen das Suchergebnis? 👍 👎
 
@@ -327,7 +327,7 @@ bin/console nova-search:export --sales-channel=<ID> --output=/tmp/export
 
 | Datei | Inhalt |
 |---|---|
-| `suchbegriffe.csv` | Begriff, Suchen, Treffer (zuletzt), Klicks, Warenkorb, Käufe, Klickrate, erstmals/zuletzt gesucht |
+| `suchbegriffe.csv` | Alles je Begriff: Suchen, Treffer (zuletzt), Klicks, Warenkorb, Käufe, Klickrate, erstmals/zuletzt gesucht, Umschreibung mit Status, die 5 wichtigsten Produkte, Daumen hoch/runter und Texte der Rückmeldungen |
 | `suchbegriffe-produkte.csv` | Begriff × Produkt (Nummer, Name) mit Klicks, Warenkorb, Käufen |
 | `claude-umschreibungen.csv` | Begriffe ohne Treffer, Umschreibung durch Claude, Status, Treffer |
 | `claude-kosten.csv` | Claude-Verbrauch je Monat und Modell: Anfragen, Tokens, Kosten in USD (für alle Verkaufskanäle zusammen) |
@@ -342,7 +342,7 @@ bin/console nova-search:export --sales-channel=<ID> --output=/tmp/export
 | `--output` | Zielordner (Standard `nova-search-export`) |
 | `--delimiter` | Trennzeichen (Standard `;` für deutsches Excel) |
 
-Die Dateien sind UTF-8 mit BOM (Umlaute in Excel korrekt). Suchbegriffe, die Excel als Formel ausführen würde (z. B. `=…`), werden mit einem Apostroph entschärft. Sie enthalten **keine Kundendaten** – nur Suchbegriffe, Produkte und Zähler. Ausnahme: Die Texte in `rueckmeldungen.csv` sind freie Eingaben der Besucher und können personenbezogene Daten enthalten.
+Die Dateien sind UTF-8 mit BOM (Umlaute in Excel korrekt). Suchbegriffe, die Excel als Formel ausführen würde (z. B. `=…`), werden mit einem Apostroph entschärft. Sie enthalten **keine Kundendaten** – nur Suchbegriffe, Produkte und Zähler. Ausnahme: Die Texte der Rückmeldungen (`rueckmeldungen.csv`, `suchbegriffe.csv`) sind freie Eingaben der Besucher und können personenbezogene Daten enthalten.
 
 ## Datenschutz
 

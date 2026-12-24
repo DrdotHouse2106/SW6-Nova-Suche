@@ -166,8 +166,15 @@
             {% endblock %}
         {% else %}
             {% set novaProperties = properties|default([]) %}
+            {% set novaHasFilters = manufacturers|length > 0 or priceRange or novaProperties|length > 0 %}
+            {# Mit „Mehr laden“ ist das Ende der Liste kaum erreichbar: Rückmeldung dann links über den Filtern #}
+            {% set novaFeedbackOnTop = total > 0 and hasMore|default(false) %}
             <div class="nova-search-layout{% if manufacturers|length == 0 and not priceRange and novaProperties|length == 0 %} no-filters{% endif %}">
                 {% if manufacturers|length > 0 or priceRange or novaProperties|length > 0 %}
+                    <div class="nova-search-side">
+                    {% if novaFeedbackOnTop %}
+                        {% sw_include '@NovaSearch/storefront/nova-search/feedback.html.twig' with { novaFeedbackTerm: term, novaFeedbackSource: 'layer', novaFeedbackClass: 'is-side' } %}
+                    {% endif %}
                     {% block nova_search_filters %}
                         <aside class="nova-search-filters" id="nova-search-filters">
                             {% if manufacturers|length > 0 %}
@@ -252,6 +259,7 @@
                             {% endif %}
                         </aside>
                     {% endblock %}
+                    </div>
                 {% endif %}
 
                 {% block nova_search_main %}
@@ -304,6 +312,10 @@
                             </div>
                         {% endif %}
 
+                        {% if novaFeedbackOnTop and not novaHasFilters %}
+                            {% sw_include '@NovaSearch/storefront/nova-search/feedback.html.twig' with { novaFeedbackTerm: term, novaFeedbackSource: 'layer', novaFeedbackClass: 'is-side' } %}
+                        {% endif %}
+
                         {% if total > 0 %}
                             <ul class="nova-search-grid list-unstyled" data-nova-search-grid data-nova-list-id="search_window" data-nova-list-name="Suchfenster" data-nova-search-has-more="{{ hasMore ? '1' : '0' }}">
                                 {% for product in products %}
@@ -324,8 +336,8 @@
             </div>
         {% endif %}
 
-        {# Rückmeldung zum Suchergebnis – auch bei 0 Treffern, nicht bei einer reinen Weiterleitung #}
-        {% if not (redirect|default(null) and total == 0 and filterCount == 0) %}
+        {# Rückmeldung zum Suchergebnis – auch bei 0 Treffern, nicht bei einer reinen Weiterleitung und nicht, wenn sie schon links steht #}
+        {% if not novaFeedbackOnTop|default(false) and not (redirect|default(null) and total == 0 and filterCount == 0) %}
             {% sw_include '@NovaSearch/storefront/nova-search/feedback.html.twig' with { novaFeedbackTerm: term, novaFeedbackSource: 'layer' } %}
         {% endif %}
     </div>

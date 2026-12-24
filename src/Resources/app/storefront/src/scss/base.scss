@@ -397,6 +397,15 @@ $nova-search-gap: 1rem;
         grid-template-columns: minmax(0, 1fr);
         gap: 1rem;
 
+        // Rückmeldung bleibt sichtbar, auch wenn die Filter zugeklappt sind
+        .nova-search-side {
+            display: contents;
+        }
+
+        .nova-search-side > .nova-search-feedback {
+            order: 1;
+        }
+
         .nova-search-filters {
             display: none;
             order: 1;
@@ -1152,6 +1161,29 @@ a.nova-search-hint:focus-visible {
 
     &:focus {
         outline: none;
+    }
+}
+
+/* Im Suchfenster mit „Mehr laden“: links über den Filtern statt unter der Liste */
+.nova-search-feedback.is-side {
+    align-items: flex-start;
+    margin: 0 0 1.5rem;
+    padding: 0 0 1rem;
+    border-top: 0;
+    border-bottom: 1px solid var(--bs-border-color, #dee2e6);
+    text-align: left;
+
+    .nova-search-feedback-ask {
+        justify-content: flex-start;
+    }
+
+    .nova-search-feedback-form {
+        align-items: flex-start;
+    }
+
+    @media (max-width: 991.98px) {
+        margin-bottom: 0;
+        padding-bottom: 0.75rem;
     }
 }
 

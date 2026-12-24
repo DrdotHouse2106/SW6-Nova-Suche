@@ -22,6 +22,14 @@ class SearchExport
     public const TYPE_FEEDBACK = 'feedback';
     public const TYPES = [self::TYPE_TERMS, self::TYPE_PRODUCTS, self::TYPE_REWRITES, self::TYPE_CLAUDE_USAGE, self::TYPE_FEEDBACK];
 
+    private const TERM_COLUMNS = [
+        'verkaufskanal', 'verkaufskanal_id', 'suchbegriff', 'suchen', 'treffer_zuletzt', 'klicks', 'warenkorb', 'kaeufe',
+        'klickrate_prozent', 'erstmals', 'zuletzt', 'umschreibung', 'umschreibung_status', 'produkte',
+        'daumen_hoch', 'daumen_runter', 'rueckmeldungen',
+    ];
+    /** Produkte je Begriff im Begriffe-Export (alle stehen im Export „products“) */
+    private const PRODUCTS_PER_TERM = 5;
+
     public function __construct(private readonly Connection $connection)
     {
     }
@@ -116,7 +124,90 @@ class SearchExport
             $types
         );
 
-        return ['columns' => $this->columns($rows, ['verkaufskanal', 'verkaufskanal_id', 'suchbegriff', 'suchen', 'treffer_zuletzt', 'klicks', 'warenkorb', 'kaeufe', 'klickrate_prozent', 'erstmals', 'zuletzt']), 'rows' => $rows];
+        $rows = self::mergeTerms(
+            $rows,
+            $this->rewrites($salesChannelIds, null)['rows'],
+            $this->products($salesChannelIds, null)['rows'],
+            $this->feedback($salesChannelIds, $days)['rows'],
+            $minSearches === 0
+        );
+
+        return ['columns' => self::TERM_COLUMNS, 'rows' => $rows];
+    }
+
+    /**
+     * Alles zu einem Begriff in einer Zeile: Umschreibung, meistgeklickte Produkte und Rückmeldungen.
+     * Rückmeldungen zu Begriffen ohne gezählte Suche bekommen eine eigene Zeile, damit keine fehlt.
+     *
+     * @param list<array<string, mixed>> $terms
+     * @param list<array<string, mixed>> $rewrites
+     * @param list<array<string, mixed>> $products je Begriff absteigend nach Bedeutung sortiert
+     * @param list<array<string, mixed>> $feedback
+     *
+     * @return list<array<string, mixed>>
+     */
+    public static function mergeTerms(array $terms, array $rewrites, array $products, array $feedback, bool $addMissing = true): array
+    {
+        $key = static fn (array $row): string => $row['verkaufskanal_id'] . '|' . $row['suchbegriff'];
+
+        $extra = [];
+        foreach ($rewrites as $row) {
+            $extra[$key($row)]['umschreibung'] = $row['umschreibung'];
+            $extra[$key($row)]['umschreibung_status'] = $row['status'];
+        }
+
+        foreach ($products as $row) {
+            if ($row['produktnummer'] === null || \count($extra[$key($row)]['produkte'] ?? []) >= self::PRODUCTS_PER_TERM) {
+                continue;
+            }
+            $counts = [];
+            foreach (['klicks' => 'Klicks', 'warenkorb' => 'Warenkorb', 'kaeufe' => 'Käufe'] as $column => $label) {
+                if ((int) $row[$column] > 0) {
+                    $counts[] = $label . ' ' . (int) $row[$column];
+                }
+            }
+            $extra[$key($row)]['produkte'][] = trim($row['produktnummer'] . ' ' . $row['produktname']) . ' (' . implode(', ', $counts) . ')';
+        }
+
+        $missing = [];
+        $known = array_flip(array_map($key, $terms));
+        foreach ($feedback as $row) {
+            $id = $key($row);
+            $column = $row['bewertung'] === FeedbackText::RATING_UP ? 'daumen_hoch' : 'daumen_runter';
+            $extra[$id][$column] = ($extra[$id][$column] ?? 0) + 1;
+            if ($row['text'] !== null && $row['text'] !== '') {
+                $extra[$id]['rueckmeldungen'][] = $row['text'];
+            }
+            if ($addMissing && !isset($known[$id])) {
+                $missing[$id] ??= [
+                    'verkaufskanal' => $row['verkaufskanal'],
+                    'verkaufskanal_id' => $row['verkaufskanal_id'],
+                    'suchbegriff' => $row['suchbegriff'],
+                    'suchen' => 0,
+                    'treffer_zuletzt' => $row['treffer'],
+                    'klicks' => 0,
+                    'warenkorb' => 0,
+                    'kaeufe' => 0,
+                    'klickrate_prozent' => 0,
+                    'erstmals' => $row['datum'],
+                    'zuletzt' => $row['datum'],
+                ];
+            }
+        }
+
+        $rows = [];
+        foreach (array_merge($terms, array_values($missing)) as $row) {
+            $more = $extra[$key($row)] ?? [];
+            $row['umschreibung'] = $more['umschreibung'] ?? '';
+            $row['umschreibung_status'] = $more['umschreibung_status'] ?? '';
+            $row['produkte'] = implode(' | ', $more['produkte'] ?? []);
+            $row['daumen_hoch'] = $more['daumen_hoch'] ?? 0;
+            $row['daumen_runter'] = $more['daumen_runter'] ?? 0;
+            $row['rueckmeldungen'] = implode(' | ', $more['rueckmeldungen'] ?? []);
+            $rows[] = $row;
+        }
+
+        return $rows;
     }
 
     /**

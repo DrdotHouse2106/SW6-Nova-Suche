@@ -1,12 +1,13 @@
 {#
  # Rückmeldung zum Suchergebnis: „Gefällt Ihnen das Suchergebnis?“ mit Daumen hoch / Daumen runter,
- # nach „Daumen runter“ optional ein kurzer Text. Variablen: novaFeedbackTerm, novaFeedbackSource (layer|page).
+ # nach „Daumen runter“ optional ein kurzer Text. Variablen: novaFeedbackTerm, novaFeedbackSource (layer|page),
+ # novaFeedbackClass (optional, z. B. „is-side“ für die linke Spalte im Suchfenster).
  # Logik: app/storefront/src/plugin/nova-search-feedback.js
  #}
 {% block nova_search_feedback %}
     {% if config('NovaSearch.config.feedbackActive') is not same as(false) and novaFeedbackTerm|default('')|trim != '' %}
         {% set novaFeedbackId = 'nova-search-feedback-' ~ novaFeedbackSource %}
-        <div class="nova-search-feedback"
+        <div class="nova-search-feedback{{ novaFeedbackClass|default('') ? ' ' ~ novaFeedbackClass : '' }}"
              data-nova-search-feedback
              data-url="{{ path('frontend.nova-search.feedback') }}"
              data-term="{{ novaFeedbackTerm }}"
