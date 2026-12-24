@@ -35,7 +35,7 @@ class FeedbackController extends StorefrontController
     #[Route(
         path: '/nova-search/feedback',
         name: 'frontend.nova-search.feedback',
-        defaults: [PlatformRequest::ATTRIBUTE_NO_STORE => true],
+        defaults: ['XmlHttpRequest' => true, PlatformRequest::ATTRIBUTE_NO_STORE => true],
         methods: [Request::METHOD_POST]
     )]
     public function feedback(Request $request, SalesChannelContext $context): Response
