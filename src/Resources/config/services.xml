@@ -29,9 +29,6 @@
             <call method="setZeroResults">
                 <argument type="service" id="Nova\Search\Service\ZeroResultMarker"/>
             </call>
-            <call method="setOptionRepository">
-                <argument type="service" id="property_group_option.repository"/>
-            </call>
         </service>
 
         <service id="Nova\Search\Service\ZeroResultMarker">
@@ -361,6 +358,9 @@
             </call>
             <call method="setZeroResults">
                 <argument type="service" id="Nova\Search\Service\ZeroResultMarker"/>
+            </call>
+            <call method="setOptionRepository">
+                <argument type="service" id="property_group_option.repository"/>
             </call>
             <call method="setContainer">
                 <argument type="service" id="service_container"/>
